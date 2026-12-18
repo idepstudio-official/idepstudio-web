@@ -1,0 +1,174 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: #080808;
+    color: #F5F5F2;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #080808;
+    color: #F5F5F2;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: #4263EB;
+    color: #FFFFFF;
+  }
+
+  :focus-visible {
+    outline: 2px solid #4263EB;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Modern Geometric Sans Display Scale */
+  .type-hero {
+    font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+    font-size: 38px;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .type-hero {
+      font-size: 54px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .type-hero {
+      font-size: 64px;
+    }
+  }
+
+  .type-page-title {
+    font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+    font-size: 34px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .type-page-title {
+      font-size: 46px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .type-page-title {
+      font-size: 54px;
+    }
+  }
+
+  .type-section-title {
+    font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  @media (min-width: 768px) {
+    .type-section-title {
+      font-size: 28px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .type-section-title {
+      font-size: 32px;
+    }
+  }
+
+  .type-product-title {
+    font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+    font-size: 20px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  @media (min-width: 768px) {
+    .type-product-title {
+      font-size: 22px;
+    }
+  }
+
+  .type-body-large {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  @media (min-width: 768px) {
+    .type-body-large {
+      font-size: 17px;
+    }
+  }
+
+  .type-body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  @media (min-width: 768px) {
+    .type-body {
+      font-size: 15px;
+    }
+  }
+
+  .type-caption {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .type-technical {
+    font-family: var(--font-ibm-plex-mono), monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Restrained Studio Accent & Surfaces (Zero Neon Glow) */
+  .text-gradient-brand {
+    color: #5275FF;
+  }
+
+  .btn-pill-primary {
+    background-color: #4263EB;
+  }
+  .btn-pill-primary:hover {
+    background-color: #5275FF;
+  }
+
+  .surface-card {
+    background-color: #101116;
+    border: 1px solid #22242D;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

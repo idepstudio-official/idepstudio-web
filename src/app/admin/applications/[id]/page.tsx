@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { ApplicationForm } from "@/components/admin/ApplicationForm";
+import { requireAdmin } from "@/lib/supabase/auth";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminEditApplicationPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const session = await requireAdmin();
+
+  let categories: Array<{ id: string; name: string }> = [];
+  let app: Record<string, unknown> | null = null;
+
+  if (session.configured) {
+    const admin = createSupabaseAdminClient();
+    if (admin) {
+      const [{ data: catData }, { data: appData }] = await Promise.all([
+        admin
+          .from("categories")
+          .select("id, name")
+          .order("sort_order", { ascending: true }),
+        admin.from("applications").select("*").eq("id", id).single(),
+      ]);
+      if (catData) categories = catData;
+      if (appData) app = appData;
+    }
+  }
+
+  if (session.configured && !app) {
+    notFound();
+  }
+
+  return (
+    <AdminShell configured={session.configured} userEmail={session.user?.email}>
+      <Link
+        href="/admin/applications"
+        className="inline-flex items-center gap-[8px] font-sans text-[13px] text-text-secondary hover:text-text-primary"
+      >
+        <ArrowLeft className="h-[15px] w-[15px]" />
+        <span>Back to Applications</span>
+      </Link>
+
+      <h1 className="mt-[16px] mb-[24px] font-display text-[28px] font-bold text-text-primary">
+        Edit Application
+      </h1>
+
+      {app ? (
+        <ApplicationForm
+          categories={categories}
+          initial={app as Parameters<typeof ApplicationForm>[0]["initial"]}
+        />
+      ) : (
+        <div className="surface-card rounded-[12px] p-[24px] text-[14px] text-text-secondary">
+          Connect Supabase to edit database application records.
+        </div>
+      )}
+    </AdminShell>
+  );
+}
