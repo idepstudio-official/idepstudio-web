@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { DeleteApplicationButton } from "@/components/admin/DeleteApplicationButton";
 import { requireAdmin } from "@/lib/supabase/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -86,12 +87,15 @@ export default async function AdminApplicationsPage() {
                     {app.platform}
                   </td>
                   <td className="px-[18px] py-[14px] text-right">
-                    <Link
-                      href={`/admin/applications/${app.id}`}
-                      className="rounded-[6px] border border-white/[0.1] px-[12px] py-[6px] text-[12px] text-text-primary hover:bg-white/[0.06]"
-                    >
-                      Edit
-                    </Link>
+                    <div className="inline-flex items-center gap-[8px]">
+                      <Link
+                        href={`/admin/applications/${app.id}`}
+                        className="rounded-[6px] border border-white/[0.1] px-[12px] py-[6px] text-[12px] text-text-primary hover:bg-white/[0.06]"
+                      >
+                        Edit
+                      </Link>
+                      <DeleteApplicationButton id={app.id} name={app.name} />
+                    </div>
                   </td>
                 </tr>
               ))}

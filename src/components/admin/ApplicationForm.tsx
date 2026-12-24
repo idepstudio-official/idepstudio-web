@@ -119,7 +119,11 @@ export function ApplicationForm({
         setSaving(false);
         return;
       }
-      router.push("/admin/applications");
+      if (!isEdit && json.data?.id) {
+        router.push(`/admin/applications/${json.data.id}`);
+      } else {
+        router.push("/admin/applications");
+      }
       router.refresh();
     } catch {
       setError("Network error while saving");
@@ -297,7 +301,7 @@ export function ApplicationForm({
 
           <div>
             <label className="mb-[6px] block text-[13px] text-text-secondary">
-              Hero Image URL
+              Horizontal Banner (16:9 Landscape)
             </label>
             <div className="flex gap-[8px]">
               <input

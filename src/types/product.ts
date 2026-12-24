@@ -14,6 +14,14 @@ export interface ApplicationHighlight {
   caption: string;
 }
 
+export interface ApplicationScreenshot {
+  id: string;
+  imageUrl: string;
+  orientation: "vertical" | "horizontal";
+  caption: string;
+  sortOrder: number;
+}
+
 export interface Application {
   id: string;
   indexLabel: string;
@@ -40,6 +48,7 @@ export interface Application {
   sortOrder: number;
   features: string[];
   highlights: ApplicationHighlight[];
+  screenshots?: ApplicationScreenshot[];
   seoTitle: string;
   seoDescription: string;
 }

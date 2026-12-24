@@ -33,6 +33,46 @@ interface DbAppRow {
     is_latest: boolean;
     is_available: boolean;
   }>;
+  application_screenshots?: Array<{
+    id: string;
+    image_url: string;
+    alt_text: string;
+    sort_order: number;
+  }>;
+}
+
+function parseScreenshot(row: {
+  id: string;
+  image_url: string;
+  alt_text: string;
+  sort_order: number;
+}) {
+  const raw = row.alt_text || "";
+  if (raw.startsWith("horizontal|")) {
+    return {
+      id: row.id,
+      imageUrl: row.image_url,
+      orientation: "horizontal" as const,
+      caption: raw.slice("horizontal|".length),
+      sortOrder: row.sort_order,
+    };
+  }
+  if (raw.startsWith("vertical|")) {
+    return {
+      id: row.id,
+      imageUrl: row.image_url,
+      orientation: "vertical" as const,
+      caption: raw.slice("vertical|".length),
+      sortOrder: row.sort_order,
+    };
+  }
+  return {
+    id: row.id,
+    imageUrl: row.image_url,
+    orientation: "vertical" as const,
+    caption: raw,
+    sortOrder: row.sort_order,
+  };
 }
 
 function mapDbApp(row: DbAppRow, index: number): Application {
@@ -76,6 +116,10 @@ function mapDbApp(row: DbAppRow, index: number): Application {
     sortOrder: row.sort_order,
     features: fallback?.features || [],
     highlights: fallback?.highlights || [],
+    screenshots: (row.application_screenshots || [])
+      .slice()
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map(parseScreenshot),
     seoTitle: row.seo_title || `${row.name} — IDEP Studio`,
     seoDescription: row.seo_description || row.short_description,
   };
@@ -93,7 +137,7 @@ export async function fetchPublishedApplications(): Promise<Application[]> {
     const { data, error } = await supabase
       .from("applications")
       .select(
-        "id, name, slug, short_description, full_description, icon_url, hero_image_url, status, platform, release_year, is_featured, is_published, sort_order, seo_title, seo_description, categories(name, slug), application_versions(version_number, file_path, file_size, release_date, is_latest, is_available)"
+        "id, name, slug, short_description, full_description, icon_url, hero_image_url, status, platform, release_year, is_featured, is_published, sort_order, seo_title, seo_description, categories(name, slug), application_versions(version_number, file_path, file_size, release_date, is_latest, is_available), application_screenshots(id, image_url, alt_text, sort_order)"
       )
       .eq("is_published", true)
       .order("sort_order", { ascending: true });
