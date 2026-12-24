@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { AppIconBadge } from "@/components/applications/AppIconBadge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { getLocalizedApp } from "@/lib/i18n/app-locale";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { Application } from "@/types/product";
 
@@ -51,7 +52,7 @@ function CardMiniSilhouette({ slug }: { slug: string }) {
 export function SelectedApplicationsSection({
   applications,
 }: SelectedApplicationsSectionProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   return (
     <section id="work" className="scroll-mt-[76px] bg-bg-primary pb-[48px] pt-[8px]">
@@ -74,8 +75,7 @@ export function SelectedApplicationsSection({
 
         <div className="mt-[18px] grid grid-cols-1 gap-[20px] md:grid-cols-2">
           {applications.map((app) => {
-            const localized =
-              t.products[app.slug as keyof typeof t.products];
+            const loc = getLocalizedApp(app, lang, t);
             return (
               <Link
                 key={app.id}
@@ -98,14 +98,14 @@ export function SelectedApplicationsSection({
                         <StatusBadge status={app.status} />
                       </div>
                       <p className="mt-[6px] line-clamp-2 font-sans text-[13px] leading-[1.55] text-text-secondary md:text-[14px]">
-                        {localized ? localized.short : app.shortDescription}
+                        {loc.shortDescription}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-[10px]">
                     <span className="inline-flex items-center rounded-full border border-white/[0.08] bg-white/[0.04] px-[12px] py-[4px] font-sans text-[12px] font-medium text-text-secondary">
-                      {localized ? localized.category : app.categoryName}
+                      {loc.category}
                     </span>
                     <span className="font-mono text-[11px] text-text-muted">
                       {app.platform}

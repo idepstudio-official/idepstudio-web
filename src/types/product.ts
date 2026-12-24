@@ -48,6 +48,12 @@ export interface Application {
   sortOrder: number;
   features: string[];
   highlights: ApplicationHighlight[];
+  en?: {
+    shortDescription?: string;
+    fullDescription?: string;
+    features?: string[];
+    highlights?: ApplicationHighlight[];
+  };
   screenshots?: ApplicationScreenshot[];
   seoTitle: string;
   seoDescription: string;

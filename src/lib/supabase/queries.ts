@@ -75,7 +75,22 @@ function parseScreenshot(row: {
   };
 }
 
-function mapDbApp(row: DbAppRow, index: number): Application {
+interface AppMetaValue {
+  features?: string[];
+  highlights?: { title: string; caption: string }[];
+  en?: {
+    shortDescription?: string;
+    fullDescription?: string;
+    features?: string[];
+    highlights?: { title: string; caption: string }[];
+  };
+}
+
+function mapDbApp(
+  row: DbAppRow,
+  index: number,
+  metaMap: Map<string, AppMetaValue>
+): Application {
   const catObj = Array.isArray(row.categories)
     ? row.categories[0]
     : row.categories;
@@ -87,6 +102,7 @@ function mapDbApp(row: DbAppRow, index: number): Application {
     availableVersions.find((v) => v.is_latest) || availableVersions[0];
 
   const fallback = INITIAL_APPLICATIONS.find((a) => a.slug === row.slug);
+  const customMeta = metaMap.get(`app_meta_${row.id}`);
 
   return {
     id: row.id,
@@ -114,8 +130,15 @@ function mapDbApp(row: DbAppRow, index: number): Application {
     isFeatured: row.is_featured,
     isPublished: row.is_published,
     sortOrder: row.sort_order,
-    features: fallback?.features || [],
-    highlights: fallback?.highlights || [],
+    features:
+      customMeta?.features && customMeta.features.length > 0
+        ? customMeta.features
+        : fallback?.features || [],
+    highlights:
+      customMeta?.highlights && customMeta.highlights.length > 0
+        ? customMeta.highlights
+        : fallback?.highlights || [],
+    en: customMeta?.en,
     screenshots: (row.application_screenshots || [])
       .slice()
       .sort((a, b) => a.sort_order - b.sort_order)
@@ -134,20 +157,35 @@ export async function fetchPublishedApplications(): Promise<Application[]> {
     const supabase = await createSupabaseServerClient();
     if (!supabase) return INITIAL_APPLICATIONS.filter((a) => a.isPublished);
 
-    const { data, error } = await supabase
-      .from("applications")
-      .select(
-        "id, name, slug, short_description, full_description, icon_url, hero_image_url, status, platform, release_year, is_featured, is_published, sort_order, seo_title, seo_description, categories(name, slug), application_versions(version_number, file_path, file_size, release_date, is_latest, is_available), application_screenshots(id, image_url, alt_text, sort_order)"
-      )
-      .eq("is_published", true)
-      .order("sort_order", { ascending: true });
+    const [{ data, error }, { data: metaRows }] = await Promise.all([
+      supabase
+        .from("applications")
+        .select(
+          "id, name, slug, short_description, full_description, icon_url, hero_image_url, status, platform, release_year, is_featured, is_published, sort_order, seo_title, seo_description, categories(name, slug), application_versions(version_number, file_path, file_size, release_date, is_latest, is_available), application_screenshots(id, image_url, alt_text, sort_order)"
+        )
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("site_settings")
+        .select("setting_key, setting_value")
+        .like("setting_key", "app_meta_%"),
+    ]);
 
     if (error || !data) {
       return INITIAL_APPLICATIONS.filter((a) => a.isPublished);
     }
 
+    const metaMap = new Map<string, AppMetaValue>();
+    if (metaRows) {
+      for (const m of metaRows) {
+        if (m.setting_key && m.setting_value) {
+          metaMap.set(m.setting_key, m.setting_value as AppMetaValue);
+        }
+      }
+    }
+
     return (data as unknown as DbAppRow[]).map((row, idx) =>
-      mapDbApp(row, idx)
+      mapDbApp(row, idx, metaMap)
     );
   } catch {
     return INITIAL_APPLICATIONS.filter((a) => a.isPublished);

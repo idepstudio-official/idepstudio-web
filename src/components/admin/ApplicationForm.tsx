@@ -2,7 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Upload } from "lucide-react";
+import { Plus, Trash2, Upload } from "lucide-react";
 
 export interface CategoryOption {
   id: string;
@@ -28,6 +28,18 @@ export interface ApplicationFormValues {
   sort_order: number;
   seo_title: string;
   seo_description: string;
+  version_number?: string;
+  file_size?: string;
+  apk_file_path?: string;
+  release_date?: string;
+  features?: string[];
+  highlights?: Array<{ title: string; caption: string }>;
+  en?: {
+    shortDescription?: string;
+    fullDescription?: string;
+    features?: string[];
+    highlights?: Array<{ title: string; caption: string }>;
+  };
 }
 
 export function ApplicationForm({
@@ -60,6 +72,33 @@ export function ApplicationForm({
     seo_title: initial?.seo_title ?? "",
     seo_description: initial?.seo_description ?? "",
   });
+
+  const [versionNumber, setVersionNumber] = useState(
+    initial?.version_number || ""
+  );
+  const [fileSize, setFileSize] = useState(initial?.file_size || "");
+  const [apkFilePath, setApkFilePath] = useState(initial?.apk_file_path || "");
+  const [releaseDate, setReleaseDate] = useState(
+    initial?.release_date || new Date().toISOString().slice(0, 10)
+  );
+  const [featuresText, setFeaturesText] = useState(
+    (initial?.features ?? []).join("\n")
+  );
+  const [highlights, setHighlights] = useState<
+    Array<{ title: string; caption: string }>
+  >(initial?.highlights ?? []);
+  const [enShortDescription, setEnShortDescription] = useState(
+    initial?.en?.shortDescription ?? ""
+  );
+  const [enFullDescription, setEnFullDescription] = useState(
+    initial?.en?.fullDescription ?? ""
+  );
+  const [enFeaturesText, setEnFeaturesText] = useState(
+    (initial?.en?.features ?? []).join("\n")
+  );
+  const [enHighlights, setEnHighlights] = useState<
+    Array<{ title: string; caption: string }>
+  >(initial?.en?.highlights ?? []);
 
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
@@ -94,6 +133,49 @@ export function ApplicationForm({
     }
   };
 
+  const handleApkUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setUploadingField("apk");
+
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("kind", "apk");
+      fd.append("folder", form.slug || "releases");
+
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || "APK upload failed");
+      } else {
+        setApkFilePath(json.path);
+        // Auto-detect file size
+        const mb = json.sizeBytes / (1024 * 1024);
+        setFileSize(
+          mb >= 1
+            ? `${mb.toFixed(1)} MB`
+            : `${Math.max(1, Math.round(json.sizeBytes / 1024))} KB`
+        );
+        // Auto-detect today's release date
+        setReleaseDate(new Date().toISOString().slice(0, 10));
+        // Auto-detect version from filename (e.g. app-v1.2.0.apk -> 1.2.0)
+        const match = file.name.match(/v?(\d+\.\d+(?:\.\d+)?)/i);
+        if (match?.[1]) {
+          setVersionNumber(match[1]);
+        } else if (!versionNumber) {
+          setVersionNumber("1.0.0");
+        }
+      }
+    } catch {
+      setError("Failed to upload APK file");
+    } finally {
+      setUploadingField(null);
+      e.target.value = "";
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -105,12 +187,39 @@ export function ApplicationForm({
         : "/api/admin/applications";
       const method = isEdit ? "PATCH" : "POST";
 
+      const parsedFeatures = featuresText
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const parsedHighlights = highlights
+        .map((h) => ({ title: h.title.trim(), caption: h.caption.trim() }))
+        .filter((h) => h.title.length > 0);
+      const parsedEnFeatures = enFeaturesText
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const parsedEnHighlights = enHighlights
+        .map((h) => ({ title: h.title.trim(), caption: h.caption.trim() }))
+        .filter((h) => h.title.length > 0);
+
       const res = await fetch(endpoint, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
           category_id: form.category_id || null,
+          version_number: versionNumber,
+          file_size: fileSize,
+          apk_file_path: apkFilePath,
+          release_date: releaseDate,
+          features: parsedFeatures,
+          highlights: parsedHighlights,
+          en: {
+            shortDescription: enShortDescription.trim(),
+            fullDescription: enFullDescription.trim(),
+            features: parsedEnFeatures,
+            highlights: parsedEnHighlights,
+          },
         }),
       });
       const json = await res.json();
@@ -362,6 +471,261 @@ export function ApplicationForm({
               className={inputCls}
             />
           </div>
+        </div>
+
+        <div className="space-y-[14px] border-t border-white/[0.07] pt-[16px]">
+          <div className="flex flex-wrap items-center justify-between gap-[10px]">
+            <div>
+              <p className="text-[13px] font-medium text-text-primary">
+                APK Release Package (Otomatis Deteksi Versi, Ukuran &amp; Tanggal)
+              </p>
+              <p className="font-mono text-[11px] text-text-muted">
+                {apkFilePath ? `Private storage: ${apkFilePath}` : "Belum ada file .apk yang diunggah"}
+              </p>
+            </div>
+            <label className="btn-pill-primary inline-flex h-[40px] cursor-pointer items-center gap-[8px] rounded-[8px] px-[16px] text-[13px] font-semibold text-white">
+              <Upload className="h-[14px] w-[14px]" />
+              <span>{uploadingField === "apk" ? "Uploading APK..." : "Upload APK"}</span>
+              <input
+                type="file"
+                accept=".apk"
+                className="hidden"
+                onChange={handleApkUpload}
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-3">
+            <div>
+              <label className="mb-[6px] block text-[13px] text-text-secondary">
+                Version (auto / manual)
+              </label>
+              <input
+                value={versionNumber}
+                onChange={(e) => setVersionNumber(e.target.value)}
+                placeholder="1.0.0"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="mb-[6px] block text-[13px] text-text-secondary">
+                File Size (auto / manual)
+              </label>
+              <input
+                value={fileSize}
+                onChange={(e) => setFileSize(e.target.value)}
+                placeholder="12.5 MB"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="mb-[6px] block text-[13px] text-text-secondary">
+                Updated Date
+              </label>
+              <input
+                type="date"
+                value={releaseDate}
+                onChange={(e) => setReleaseDate(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* FITUR & KEUNGGULAN */}
+      <div className="surface-card space-y-[16px] rounded-[12px] p-[22px]">
+        <p className="type-technical text-text-muted">FITUR &amp; KEUNGGULAN</p>
+
+        <div>
+          <label className="mb-[6px] block text-[13px] text-text-secondary">
+            Daftar Fitur Utama (1 baris = 1 poin fitur)
+          </label>
+          <textarea
+            rows={5}
+            value={featuresText}
+            onChange={(e) => setFeaturesText(e.target.value)}
+            placeholder={"Atur Jam & Tanggal Manual (Live, Manual & Historical)\nPilih Lokasi Manual & Geser Pin Peta\nMap Studio (7 Gaya Peta Modern)\nLogo Studio Bebas Geser"}
+            className="w-full rounded-[8px] border border-white/[0.1] bg-[#080808] p-[12px] font-sans text-[14px] text-text-primary focus:border-[#4263EB] focus:outline-none"
+          />
+        </div>
+
+        <div className="space-y-[10px]">
+          <div className="flex items-center justify-between">
+            <label className="text-[13px] text-text-secondary">
+              Keunggulan Utama
+            </label>
+            <button
+              type="button"
+              onClick={() =>
+                setHighlights((prev) => [...prev, { title: "", caption: "" }])
+              }
+              className="inline-flex items-center gap-[6px] rounded-[6px] border border-white/[0.12] px-[10px] py-[5px] text-[12px] text-text-primary hover:bg-white/[0.06]"
+            >
+              <Plus className="h-[13px] w-[13px]" />
+              <span>Tambah Keunggulan</span>
+            </button>
+          </div>
+
+          {highlights.length === 0 ? (
+            <p className="rounded-[8px] border border-dashed border-white/[0.1] py-[14px] text-center text-[12px] text-text-muted">
+              Belum ada keunggulan. Klik &ldquo;Tambah Keunggulan&rdquo; untuk menambahkan.
+            </p>
+          ) : (
+            <div className="space-y-[10px]">
+              {highlights.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 gap-[8px] sm:grid-cols-12"
+                >
+                  <input
+                    placeholder="Judul keunggulan (mis. 100% Gratis)"
+                    value={item.title}
+                    onChange={(e) => {
+                      const next = highlights.slice();
+                      next[idx] = { ...next[idx], title: e.target.value };
+                      setHighlights(next);
+                    }}
+                    className={`${inputCls} sm:col-span-4`}
+                  />
+                  <input
+                    placeholder="Penjelasan singkat (mis. Tanpa iklan & fitur terkunci)"
+                    value={item.caption}
+                    onChange={(e) => {
+                      const next = highlights.slice();
+                      next[idx] = { ...next[idx], caption: e.target.value };
+                      setHighlights(next);
+                    }}
+                    className={`${inputCls} sm:col-span-7`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHighlights((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    aria-label="Hapus keunggulan"
+                    className="inline-flex h-[42px] items-center justify-center rounded-[8px] border border-white/[0.1] text-text-muted hover:text-status-unavailable sm:col-span-1"
+                  >
+                    <Trash2 className="h-[15px] w-[15px]" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ENGLISH TRANSLATION (EN) */}
+      <div className="surface-card space-y-[16px] rounded-[12px] p-[22px]">
+        <div className="flex flex-wrap items-center justify-between gap-[8px]">
+          <p className="type-technical text-text-muted">
+            ENGLISH TRANSLATION (EN) — UNTUK MODE BAHASA INGGRIS
+          </p>
+          <span className="font-mono text-[11px] text-text-muted">
+            Opsional — tampil saat toggle EN aktif
+          </span>
+        </div>
+
+        <div>
+          <label className="mb-[6px] block text-[13px] text-text-secondary">
+            Short Description (EN)
+          </label>
+          <input
+            value={enShortDescription}
+            onChange={(e) => setEnShortDescription(e.target.value)}
+            placeholder="Professional GPS & timestamp documentation camera with 7 modern map styles..."
+            className={inputCls}
+          />
+        </div>
+
+        <div>
+          <label className="mb-[6px] block text-[13px] text-text-secondary">
+            Full Description (EN)
+          </label>
+          <textarea
+            rows={5}
+            value={enFullDescription}
+            onChange={(e) => setEnFullDescription(e.target.value)}
+            placeholder="Write the full English product description here..."
+            className="w-full rounded-[8px] border border-white/[0.1] bg-[#080808] p-[12px] font-sans text-[14px] text-text-primary focus:border-[#4263EB] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="mb-[6px] block text-[13px] text-text-secondary">
+            Key Features (EN — 1 line = 1 feature)
+          </label>
+          <textarea
+            rows={5}
+            value={enFeaturesText}
+            onChange={(e) => setEnFeaturesText(e.target.value)}
+            placeholder={"Manual Time & Date Control (Live, Manual & Historical)\nManual Location Picker & Draggable Map Pin\nMap Studio (7 Modern Map Styles)\nFree Drag & Drop Studio Logo"}
+            className="w-full rounded-[8px] border border-white/[0.1] bg-[#080808] p-[12px] font-sans text-[14px] text-text-primary focus:border-[#4263EB] focus:outline-none"
+          />
+        </div>
+
+        <div className="space-y-[10px]">
+          <div className="flex items-center justify-between">
+            <label className="text-[13px] text-text-secondary">
+              Advantages / Highlights (EN)
+            </label>
+            <button
+              type="button"
+              onClick={() =>
+                setEnHighlights((prev) => [...prev, { title: "", caption: "" }])
+              }
+              className="inline-flex items-center gap-[6px] rounded-[6px] border border-white/[0.12] px-[10px] py-[5px] text-[12px] text-text-primary hover:bg-white/[0.06]"
+            >
+              <Plus className="h-[13px] w-[13px]" />
+              <span>Add Highlight (EN)</span>
+            </button>
+          </div>
+
+          {enHighlights.length === 0 ? (
+            <p className="rounded-[8px] border border-dashed border-white/[0.1] py-[14px] text-center text-[12px] text-text-muted">
+              No English highlights yet. Click &ldquo;Add Highlight (EN)&rdquo; to add.
+            </p>
+          ) : (
+            <div className="space-y-[10px]">
+              {enHighlights.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 gap-[8px] sm:grid-cols-12"
+                >
+                  <input
+                    placeholder="Highlight title (e.g. 100% Free)"
+                    value={item.title}
+                    onChange={(e) => {
+                      const next = enHighlights.slice();
+                      next[idx] = { ...next[idx], title: e.target.value };
+                      setEnHighlights(next);
+                    }}
+                    className={`${inputCls} sm:col-span-4`}
+                  />
+                  <input
+                    placeholder="Short caption (e.g. No ads & no locked features)"
+                    value={item.caption}
+                    onChange={(e) => {
+                      const next = enHighlights.slice();
+                      next[idx] = { ...next[idx], caption: e.target.value };
+                      setEnHighlights(next);
+                    }}
+                    className={`${inputCls} sm:col-span-7`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEnHighlights((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    aria-label="Remove English highlight"
+                    className="inline-flex h-[42px] items-center justify-center rounded-[8px] border border-white/[0.1] text-text-muted hover:text-status-unavailable sm:col-span-1"
+                  >
+                    <Trash2 className="h-[15px] w-[15px]" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

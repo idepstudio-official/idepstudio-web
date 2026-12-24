@@ -24,26 +24,65 @@ export default async function AdminEditApplicationPage({
   let categories: Array<{ id: string; name: string }> = [];
   let app: Record<string, unknown> | null = null;
   let screenshots: AdminScreenshotRow[] = [];
+  let metaValue: {
+    features?: string[];
+    highlights?: Array<{ title: string; caption: string }>;
+    en?: {
+      shortDescription?: string;
+      fullDescription?: string;
+      features?: string[];
+      highlights?: Array<{ title: string; caption: string }>;
+    };
+  } = {};
+  let latestVersion: {
+    version_number?: string;
+    file_size?: string | null;
+    file_path?: string | null;
+    release_date?: string;
+  } = {};
 
   if (session.configured) {
     const admin = createSupabaseAdminClient();
     if (admin) {
-      const [{ data: catData }, { data: appData }, { data: shotData }] =
-        await Promise.all([
-          admin
-            .from("categories")
-            .select("id, name")
-            .order("sort_order", { ascending: true }),
-          admin.from("applications").select("*").eq("id", id).single(),
-          admin
-            .from("application_screenshots")
-            .select("id, image_url, alt_text, sort_order")
-            .eq("application_id", id)
-            .order("sort_order", { ascending: true }),
-        ]);
+      const [
+        { data: catData },
+        { data: appData },
+        { data: shotData },
+        { data: settingData },
+        { data: versionData },
+      ] = await Promise.all([
+        admin
+          .from("categories")
+          .select("id, name")
+          .order("sort_order", { ascending: true }),
+        admin.from("applications").select("*").eq("id", id).single(),
+        admin
+          .from("application_screenshots")
+          .select("id, image_url, alt_text, sort_order")
+          .eq("application_id", id)
+          .order("sort_order", { ascending: true }),
+        admin
+          .from("site_settings")
+          .select("setting_value")
+          .eq("setting_key", `app_meta_${id}`)
+          .single(),
+        admin
+          .from("application_versions")
+          .select("version_number, file_size, file_path, release_date, is_latest")
+          .eq("application_id", id)
+          .order("is_latest", { ascending: false })
+          .order("release_date", { ascending: false })
+          .limit(1),
+      ]);
       if (catData) categories = catData;
       if (appData) app = appData;
       if (shotData) screenshots = shotData;
+      if (settingData?.setting_value) {
+        metaValue = settingData.setting_value as typeof metaValue;
+      }
+      if (versionData?.[0]) {
+        latestVersion = versionData[0];
+      }
     }
   }
 
@@ -79,7 +118,16 @@ export default async function AdminEditApplicationPage({
         <>
           <ApplicationForm
             categories={categories}
-            initial={app as Parameters<typeof ApplicationForm>[0]["initial"]}
+            initial={{
+              ...(app as Parameters<typeof ApplicationForm>[0]["initial"]),
+              version_number: latestVersion.version_number ?? "",
+              file_size: latestVersion.file_size ?? "",
+              apk_file_path: latestVersion.file_path ?? "",
+              release_date: latestVersion.release_date ?? "",
+              features: metaValue.features ?? [],
+              highlights: metaValue.highlights ?? [],
+              en: metaValue.en,
+            }}
           />
           <ScreenshotsManager
             applicationId={String(app.id)}

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
 import { AppIconBadge } from "@/components/applications/AppIconBadge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { getLocalizedApp } from "@/lib/i18n/app-locale";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { cn } from "@/lib/utils/cn";
 import type { Application, Category } from "@/types/product";
@@ -23,7 +24,7 @@ export function ApplicationsCatalog({
   categories,
   lockedCategorySlug,
 }: ApplicationsCatalogProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const searchParams = useSearchParams();
   const initialCategory =
     lockedCategorySlug || searchParams.get("category") || "all";
@@ -196,8 +197,7 @@ export function ApplicationsCatalog({
       ) : (
         <div className="mt-[32px] grid grid-cols-1 gap-[20px] md:grid-cols-2">
           {filtered.map((app) => {
-            const localized =
-              t.products[app.slug as keyof typeof t.products];
+            const loc = getLocalizedApp(app, lang, t);
             return (
               <article
                 key={app.id}
@@ -222,7 +222,7 @@ export function ApplicationsCatalog({
                           </Link>
                         </h2>
                         <p className="mt-[6px] font-sans text-[14px] leading-[1.55] text-text-secondary">
-                          {localized ? localized.short : app.shortDescription}
+                          {loc.shortDescription}
                         </p>
                       </div>
                     </div>
@@ -232,7 +232,7 @@ export function ApplicationsCatalog({
 
                   <div className="mt-[18px]">
                     <span className="inline-flex items-center rounded-full border border-white/[0.08] bg-white/[0.04] px-[12px] py-[4px] font-sans text-[12px] font-medium text-text-secondary">
-                      {localized ? localized.category : app.categoryName}
+                      {loc.category}
                     </span>
                   </div>
                 </div>
