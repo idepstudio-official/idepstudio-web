@@ -93,6 +93,16 @@ export default function AdminLoginPage() {
         </div>
 
         <form onSubmit={handleLogin} className="mt-[28px] space-y-[16px]">
+          {!configured && (
+            <div className="rounded-[8px] border border-status-development/35 bg-status-development/10 p-[12px] text-[12px] leading-[1.5] text-status-development">
+              Supabase belum terhubung di environment ini. Pastikan{" "}
+              <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
+              <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, dan{" "}
+              <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> sudah diisi di{" "}
+              <strong>Vercel → Settings → Environment Variables</strong>, lalu lakukan{" "}
+              <strong>Redeploy</strong>.
+            </div>
+          )}
           <div>
             <label
               htmlFor="admin-email"
