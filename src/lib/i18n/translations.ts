@@ -37,6 +37,36 @@ export const TRANSLATIONS = {
         { value: "Indonesia", label: "Studio Independen" },
       ],
     },
+    services: {
+      eyebrow: "LAYANAN & PELUANG",
+      title: "Bangun Bersama IDEP Studio",
+      subtitle:
+        "Selain merilis aplikasi resmi di Google Play, IDEP Studio menerima pemesanan aplikasi & software kustom serta terbuka untuk kerja sama, investor, dan co-founder.",
+      cta: "Diskusi Sekarang",
+      items: [
+        {
+          code: "01",
+          topic: "custom",
+          title: "Aplikasi & Software Kustom",
+          desc: "Menerima pemesanan aplikasi mobile maupun software untuk mempermudah pekerjaan, operasional lapangan, dan kebutuhan bisnis Anda.",
+          cta: "Pesan Aplikasi",
+        },
+        {
+          code: "02",
+          topic: "collab",
+          title: "Kerja Sama & Kemitraan",
+          desc: "Terbuka untuk kolaborasi produk, pengembangan bersama, integrasi ide, maupun dukungan distribusi ke lebih banyak pengguna.",
+          cta: "Ajak Kerja Sama",
+        },
+        {
+          code: "03",
+          topic: "investor",
+          title: "Investor & Co-Founding",
+          desc: "Saat ini berjalan independen (belum berbadan hukum). Terbuka bagi investor atau partner yang ingin membangun perusahaan digital bersama.",
+          cta: "Hubungi Founder",
+        },
+      ],
+    },
     status: {
       available: "Tersedia",
       in_development: "Dalam Pengembangan",
@@ -66,11 +96,14 @@ export const TRANSLATIONS = {
       version: "Versi",
       size: "Ukuran",
       updated: "Diperbarui",
+      downloadPlayStore: "Unduh di Google Play",
       downloadApk: "Unduh APK",
+      playStoreNote:
+        "Unduhan resmi diarahkan langsung ke halaman Google Play Store.",
       contactStudio: "Hubungi Studio",
       notReleasedNote:
-        "Sedang dalam tahap pengembangan. File APK belum dirilis.",
-      pendingUploadNote: "Paket rilis APK belum diunggah.",
+        "Sedang dalam tahap pengembangan. Tautan Google Play belum tersedia.",
+      pendingUploadNote: "Tautan Google Play atau paket rilis belum tersedia.",
       keyFeatures: "Fitur Utama",
     },
     categories: {
@@ -125,12 +158,31 @@ export const TRANSLATIONS = {
       journeyDesc:
         "Setiap proyek di IDEP Studio berawal dari ide sederhana yang dikembangkan melalui riset, desain, dan pengembangan berkelanjutan.",
       roles: ["Pengembang Aplikasi", "Kreator Produk Digital", "Eksplorasi Teknologi"],
+      partnerEyebrow: "STATUS & PELUANG",
+      partnerTitle: "Studio Independen yang Terbuka untuk Tumbuh Bersama",
+      partnerDesc:
+        "Saat ini IDEP Studio dikelola secara independen oleh Indra Dwiky Ekamay Putra dan belum berbentuk perusahaan berbadan hukum. Seluruh aplikasi resmi dikembangkan bertahap untuk dirilis melalui Google Play.",
+      partnerNote:
+        "Kami menerima pemesanan aplikasi & software untuk membantu pekerjaan sehari-hari, serta membuka peluang kerja sama, pendanaan (investor), maupun co-founder bagi siapa saja yang ingin membangun perusahaan digital jangka panjang bersama.",
+      partnerCtas: [
+        { label: "Pesan Aplikasi / Software", topic: "custom" },
+        { label: "Ajukan Kerja Sama", topic: "collab" },
+        { label: "Investor / Co-Founding", topic: "investor" },
+      ],
     },
     contact: {
       eyebrow: "KONTAK",
       title: "Hubungi Kami",
       subtitle:
-        "Punya pertanyaan, ide kolaborasi, atau masukan? Silakan kirim pesan kepada kami.",
+        "Punya kebutuhan aplikasi, ide kerja sama, atau tertarik membangun perusahaan bersama? Silakan pilih topik dan kirim pesan.",
+      topicLabel: "Topik Keperluan",
+      topics: [
+        { id: "custom", label: "Pemesanan Aplikasi / Software" },
+        { id: "collab", label: "Kerja Sama & Kemitraan" },
+        { id: "investor", label: "Investor & Co-Founding" },
+        { id: "support", label: "Masukan / Dukungan Aplikasi" },
+        { id: "other", label: "Lainnya" },
+      ],
       name: "Nama",
       namePlaceholder: "Nama Anda",
       email: "Email",
@@ -229,6 +281,36 @@ export const TRANSLATIONS = {
         { value: "Indonesia", label: "Independent Studio" },
       ],
     },
+    services: {
+      eyebrow: "SERVICES & OPPORTUNITIES",
+      title: "Build Together with IDEP Studio",
+      subtitle:
+        "Alongside publishing official apps on Google Play, IDEP Studio accepts custom app & software commissions and welcomes partnerships, investors, and co-founders.",
+      cta: "Start a Conversation",
+      items: [
+        {
+          code: "01",
+          topic: "custom",
+          title: "Custom Apps & Software",
+          desc: "Commission mobile apps or software tailored to streamline fieldwork, workflows, and everyday business operations.",
+          cta: "Request a Project",
+        },
+        {
+          code: "02",
+          topic: "collab",
+          title: "Collaboration & Partnership",
+          desc: "Open to product collaborations, co-development, idea execution, and distribution partnerships.",
+          cta: "Discuss Partnership",
+        },
+        {
+          code: "03",
+          topic: "investor",
+          title: "Investor & Co-Founding",
+          desc: "Currently founder-led and independent (not yet incorporated). Open to investors and co-founders ready to build a company together.",
+          cta: "Connect with Founder",
+        },
+      ],
+    },
     status: {
       available: "Available",
       in_development: "In Development",
@@ -258,11 +340,14 @@ export const TRANSLATIONS = {
       version: "Version",
       size: "Size",
       updated: "Updated",
+      downloadPlayStore: "Get it on Google Play",
       downloadApk: "Download APK",
+      playStoreNote:
+        "Official downloads redirect directly to Google Play Store.",
       contactStudio: "Contact Studio",
       notReleasedNote:
-        "Currently in development. The APK has not been released yet.",
-      pendingUploadNote: "The release package has not been uploaded yet.",
+        "Currently in development. The Google Play link is not available yet.",
+      pendingUploadNote: "The Google Play link or release package is not available yet.",
       keyFeatures: "Key Features",
     },
     categories: {
@@ -317,12 +402,31 @@ export const TRANSLATIONS = {
       journeyDesc:
         "Every project at IDEP Studio begins with a simple idea and grows through research, design, and continuous development.",
       roles: ["Developer", "Digital Creator", "Tech Enthusiast"],
+      partnerEyebrow: "STATUS & OPPORTUNITIES",
+      partnerTitle: "Independent Studio, Open to Grow Together",
+      partnerDesc:
+        "IDEP Studio is currently run independently by Indra Dwiky Ekamay Putra and is not yet incorporated as a registered company. Official applications are developed and released gradually on Google Play.",
+      partnerNote:
+        "We accept custom app and software commissions to help simplify real-world work, and welcome partnerships, investors, and co-founders interested in building a long-term digital company together.",
+      partnerCtas: [
+        { label: "Commission an App / Software", topic: "custom" },
+        { label: "Propose a Collaboration", topic: "collab" },
+        { label: "Investor / Co-Founding", topic: "investor" },
+      ],
     },
     contact: {
       eyebrow: "CONTACT",
       title: "Get in Touch",
       subtitle:
-        "Have any questions, collaboration ideas, or feedback? We'd love to hear from you.",
+        "Looking for custom software, a product partnership, or interested in building a company together? Choose a topic and send a message.",
+      topicLabel: "Inquiry Topic",
+      topics: [
+        { id: "custom", label: "Custom App / Software" },
+        { id: "collab", label: "Collaboration & Partnership" },
+        { id: "investor", label: "Investor & Co-Founding" },
+        { id: "support", label: "App Feedback / Support" },
+        { id: "other", label: "Other" },
+      ],
       name: "Name",
       namePlaceholder: "Your name",
       email: "Email",

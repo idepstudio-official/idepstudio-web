@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { Mail, MapPin } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { SatinRibbon } from "@/components/ui/SatinRibbon";
@@ -27,7 +28,13 @@ export default function ContactPage() {
 
         <div className="mt-[36px] grid grid-cols-1 items-start gap-[28px] lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <ContactForm />
+            <Suspense
+              fallback={
+                <div className="surface-card h-[420px] rounded-[20px] p-[24px] lg:p-[32px]" />
+              }
+            >
+              <ContactForm />
+            </Suspense>
           </div>
 
           <div className="space-y-[16px] lg:col-span-5">

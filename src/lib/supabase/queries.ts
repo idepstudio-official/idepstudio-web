@@ -19,6 +19,7 @@ interface DbAppRow {
   status: ProductStatus;
   platform: string;
   release_year: number;
+  store_url: string | null;
   is_featured: boolean;
   is_published: boolean;
   sort_order: number;
@@ -127,6 +128,7 @@ function mapDbApp(
     fileSize: latest?.file_size ?? null,
     updatedAt: latest?.release_date ?? null,
     releaseYear: row.release_year,
+    storeUrl: row.store_url ?? null,
     isFeatured: row.is_featured,
     isPublished: row.is_published,
     sortOrder: row.sort_order,
@@ -161,7 +163,7 @@ export async function fetchPublishedApplications(): Promise<Application[]> {
       supabase
         .from("applications")
         .select(
-          "id, name, slug, short_description, full_description, icon_url, hero_image_url, status, platform, release_year, is_featured, is_published, sort_order, seo_title, seo_description, categories(name, slug), application_versions(version_number, file_path, file_size, release_date, is_latest, is_available), application_screenshots(id, image_url, alt_text, sort_order)"
+          "id, name, slug, short_description, full_description, icon_url, hero_image_url, status, platform, release_year, store_url, is_featured, is_published, sort_order, seo_title, seo_description, categories(name, slug), application_versions(version_number, file_path, file_size, release_date, is_latest, is_available), application_screenshots(id, image_url, alt_text, sort_order)"
         )
         .eq("is_published", true)
         .order("sort_order", { ascending: true }),

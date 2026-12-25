@@ -473,6 +473,22 @@ export function ApplicationForm({
           </div>
         </div>
 
+        <div>
+          <label className="mb-[6px] block text-[13px] text-text-secondary">
+            Google Play Store URL (Disarankan untuk Unduhan Resmi)
+          </label>
+          <input
+            type="url"
+            value={form.store_url}
+            onChange={(e) => setForm({ ...form, store_url: e.target.value })}
+            placeholder="https://play.google.com/store/apps/details?id=com.idepstudio.app"
+            className={inputCls}
+          />
+          <p className="mt-[6px] font-sans text-[12px] text-text-muted">
+            Jika diisi, tombol unduh di halaman publik akan langsung mengarahkan pengguna ke halaman resmi Google Play Store.
+          </p>
+        </div>
+
         <div className="space-y-[14px] border-t border-white/[0.07] pt-[16px]">
           <div className="flex flex-wrap items-center justify-between gap-[10px]">
             <div>

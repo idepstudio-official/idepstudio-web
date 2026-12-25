@@ -98,6 +98,39 @@ export default function AboutPage() {
             </ul>
           </div>
         </div>
+
+        {/* Independent status & partnership opportunities */}
+        <div className="surface-card rounded-[28px] p-[28px] md:p-[44px]">
+          <p className="type-technical text-[#7E95FF]">
+            {t.about.partnerEyebrow}
+          </p>
+          <h2 className="type-section-title mt-[10px] max-w-[680px] text-text-primary">
+            {t.about.partnerTitle}
+          </h2>
+          <p className="type-body-large mt-[14px] max-w-[740px] text-text-secondary">
+            {t.about.partnerDesc}
+          </p>
+          <p className="type-body mt-[12px] max-w-[740px] text-text-secondary">
+            {t.about.partnerNote}
+          </p>
+
+          <div className="mt-[26px] flex flex-wrap gap-[10px]">
+            {t.about.partnerCtas.map((cta, idx) => (
+              <Link
+                key={cta.topic}
+                href={`/contact?topic=${cta.topic}`}
+                className={
+                  idx === 0
+                    ? "btn-pill-primary inline-flex h-[44px] items-center gap-[8px] rounded-full px-[22px] font-sans text-[13px] font-semibold text-white transition-colors"
+                    : "inline-flex h-[44px] items-center gap-[8px] rounded-full border border-white/[0.12] bg-white/[0.03] px-[20px] font-sans text-[13px] font-medium text-text-primary transition-colors hover:border-white/25 hover:bg-white/[0.07]"
+                }
+              >
+                <span>{cta.label}</span>
+                <ArrowRight className="h-[14px] w-[14px]" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </div>
       </Container>
     </section>
   );

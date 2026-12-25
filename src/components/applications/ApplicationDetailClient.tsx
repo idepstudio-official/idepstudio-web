@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  ExternalLink,
   Package,
   RefreshCw,
   Smartphone,
@@ -37,6 +38,7 @@ function formatDescription(raw: string): string {
 export function ApplicationDetailClient({ app }: { app: Application }) {
   const { lang, t } = useLanguage();
   const loc = getLocalizedApp(app, lang, t);
+  const hasPlayStore = Boolean(app.storeUrl);
   const canDownload = app.hasApkBinary && app.status === "available";
 
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -219,7 +221,17 @@ export function ApplicationDetailClient({ app }: { app: Application }) {
             {/* Download Actions */}
             <div className="mt-[24px]">
               <div className="flex flex-wrap items-center gap-[12px]">
-                {canDownload ? (
+                {hasPlayStore && app.storeUrl ? (
+                  <a
+                    href={app.storeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-pill-primary inline-flex h-[48px] items-center gap-[10px] rounded-full px-[28px] font-sans text-[14px] font-semibold text-white transition-colors"
+                  >
+                    <span>{t.detail.downloadPlayStore}</span>
+                    <ExternalLink className="h-[15px] w-[15px]" aria-hidden="true" />
+                  </a>
+                ) : canDownload ? (
                   <a
                     href={`/api/download/${app.slug}`}
                     className="btn-pill-primary inline-flex h-[48px] items-center gap-[10px] rounded-full px-[28px] font-sans text-[14px] font-semibold text-white transition-colors"
@@ -234,13 +246,23 @@ export function ApplicationDetailClient({ app }: { app: Application }) {
                     aria-disabled="true"
                     className="inline-flex h-[48px] cursor-not-allowed items-center gap-[10px] rounded-full border border-white/[0.1] bg-white/[0.04] px-[28px] font-sans text-[14px] font-semibold text-white/55"
                   >
-                    <span>{t.detail.downloadApk}</span>
-                    <Download className="h-[16px] w-[16px]" aria-hidden="true" />
+                    <span>{t.detail.downloadPlayStore}</span>
+                    <ExternalLink className="h-[15px] w-[15px]" aria-hidden="true" />
                   </button>
                 )}
 
+                {hasPlayStore && canDownload && (
+                  <a
+                    href={`/api/download/${app.slug}`}
+                    className="inline-flex h-[48px] items-center gap-[8px] rounded-full border border-white/[0.12] bg-white/[0.03] px-[22px] font-sans text-[14px] font-medium text-text-primary transition-colors hover:border-white/25 hover:bg-white/[0.07]"
+                  >
+                    <span>{t.detail.downloadApk}</span>
+                    <Download className="h-[15px] w-[15px]" aria-hidden="true" />
+                  </a>
+                )}
+
                 <Link
-                  href="/contact"
+                  href="/contact?topic=custom"
                   className="inline-flex h-[48px] items-center gap-[8px] rounded-full border border-white/[0.12] bg-white/[0.03] px-[22px] font-sans text-[14px] font-medium text-text-primary transition-colors hover:border-white/25 hover:bg-white/[0.07]"
                 >
                   <span>{t.detail.contactStudio}</span>
@@ -248,12 +270,18 @@ export function ApplicationDetailClient({ app }: { app: Application }) {
                 </Link>
               </div>
 
-              {!canDownload && (
+              {hasPlayStore ? (
                 <p className="mt-[10px] font-sans text-[12px] text-text-muted">
-                  {app.status === "in_development"
-                    ? t.detail.notReleasedNote
-                    : t.detail.pendingUploadNote}
+                  {t.detail.playStoreNote}
                 </p>
+              ) : (
+                !canDownload && (
+                  <p className="mt-[10px] font-sans text-[12px] text-text-muted">
+                    {app.status === "in_development"
+                      ? t.detail.notReleasedNote
+                      : t.detail.pendingUploadNote}
+                  </p>
+                )
               )}
             </div>
 

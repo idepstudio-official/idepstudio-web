@@ -43,6 +43,7 @@ export interface Application {
   fileSize: string | null;
   updatedAt: string | null;
   releaseYear: number;
+  storeUrl?: string | null;
   isFeatured: boolean;
   isPublished: boolean;
   sortOrder: number;

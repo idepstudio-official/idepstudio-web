@@ -1,12 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { OFFICIAL_EMAIL } from "@/lib/i18n/translations";
+import { cn } from "@/lib/utils/cn";
 
 export function ContactForm() {
   const { lang, t } = useLanguage();
+  const searchParams = useSearchParams();
+  const [topic, setTopic] = useState("custom");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -17,6 +21,19 @@ export function ContactForm() {
   const [submittedMode, setSubmittedMode] = useState<"saved" | "preview" | null>(
     null
   );
+
+  useEffect(() => {
+    const param = searchParams.get("topic");
+    if (
+      param === "custom" ||
+      param === "collab" ||
+      param === "investor" ||
+      param === "support" ||
+      param === "other"
+    ) {
+      setTopic(param);
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -31,6 +48,12 @@ export function ContactForm() {
       return;
     }
 
+    const topicLabel =
+      t.contact.topics.find((item) => item.id === topic)?.label || "";
+    const formattedSubject = topicLabel
+      ? `[${topicLabel}] ${subject.trim()}`.slice(0, 180)
+      : subject.trim();
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/contact", {
@@ -39,7 +62,7 @@ export function ContactForm() {
         body: JSON.stringify({
           sender_name: name,
           sender_email: email,
-          subject,
+          subject: formattedSubject,
           message,
           website: honeypot,
         }),
@@ -136,6 +159,38 @@ export function ContactForm() {
           value={honeypot}
           onChange={(e) => setHoneypot(e.target.value)}
         />
+      </div>
+
+      {/* Topic selector */}
+      <div>
+        <span className="mb-[10px] block font-sans text-[13px] font-medium text-text-secondary">
+          {t.contact.topicLabel}
+        </span>
+        <div
+          role="group"
+          aria-label={t.contact.topicLabel}
+          className="flex flex-wrap gap-[8px]"
+        >
+          {t.contact.topics.map((item) => {
+            const active = topic === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTopic(item.id)}
+                className={cn(
+                  "min-h-[36px] rounded-full border px-[14px] py-[6px] font-sans text-[12px] font-medium transition-colors",
+                  active
+                    ? "border-[#4263EB] bg-[#4263EB]/18 text-white"
+                    : "border-white/[0.09] bg-bg-primary text-text-secondary hover:border-white/[0.2] hover:text-text-primary"
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">
