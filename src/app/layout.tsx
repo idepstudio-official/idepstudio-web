@@ -32,15 +32,44 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://idepstudio.com";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "IDEP Studio — Independent Digital Studio",
-    template: "%s — IDEP Studio",
+    default: "IDEP Studio | Aplikasi Android, Timestamp GPS & Software Kustom",
+    template: "%s | IDEP Studio",
   },
   description:
-    "Studio digital independen oleh Indra Dwiky Ekamay Putra. Building useful things for the digital world.",
+    "IDEP Studio oleh Indra Dwiky Ekamay Putra. Studio digital independen pengembang ZioCamStamp (aplikasi kamera lokasi GPS & timestamp), sistem bisnis POS & payroll, serta layanan pembuatan aplikasi.",
+  keywords: [
+    "IDEP Studio",
+    "Indra Dwiky Ekamay Putra",
+    "Indra Dwiky",
+    "ZioCamStamp",
+    "aplikasi kamera lokasi",
+    "aplikasi kamera timestamp GPS",
+    "aplikasi foto timestamp lokasi",
+    "aplikasi android kustom",
+    "jasa pembuatan aplikasi dan software",
+    "NEX MEDIA INDONESIA",
+  ],
+  authors: [{ name: "Indra Dwiky Ekamay Putra", url: `${siteUrl}/about` }],
+  creator: "Indra Dwiky Ekamay Putra",
+  publisher: "IDEP Studio",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "IDEP Studio — Independent Digital Studio",
+    title: "IDEP Studio | Aplikasi Android, Kamera Timestamp GPS & Software Bisnis",
     description:
-      "Building useful things for the digital world. An independent digital studio by Indra Dwiky Ekamay Putra.",
+      "Studio digital independen oleh Indra Dwiky Ekamay Putra. Unduh aplikasi resmi IDEP Studio seperti ZioCamStamp serta konsultasi pembuatan aplikasi & sistem perusahaan.",
     url: "/",
     siteName: "IDEP Studio",
     images: [
@@ -48,7 +77,7 @@ export const metadata: Metadata = {
         url: "/brand/og-image.webp",
         width: 1200,
         height: 630,
-        alt: "IDEP Studio — Building useful things for the digital world",
+        alt: "IDEP Studio - Building useful things for the digital world",
       },
     ],
     locale: "id_ID",
@@ -56,10 +85,51 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "IDEP Studio — Independent Digital Studio",
-    description: "Building useful things for the digital world.",
+    title: "IDEP Studio | Aplikasi Android & Software Bisnis",
+    description:
+      "Studio digital independen oleh Indra Dwiky Ekamay Putra. Pengembang ZioCamStamp dan sistem operasional bisnis.",
     images: ["/brand/og-image.webp"],
   },
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "IDEP Studio",
+      inLanguage: ["id-ID", "en-US"],
+    },
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "IDEP Studio",
+      url: siteUrl,
+      logo: `${siteUrl}/brand/idep-monogram.png`,
+      email: "digital.idepstudio@gmail.com",
+      founder: { "@id": `${siteUrl}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: "Indra Dwiky Ekamay Putra",
+      alternateName: ["Indra Dwiky", "Indra"],
+      jobTitle: "Founder & Software Builder",
+      image: `${siteUrl}/images/studio/founder-indra.webp`,
+      url: `${siteUrl}/about`,
+      worksFor: [
+        { "@id": `${siteUrl}/#organization` },
+        {
+          "@type": "Organization",
+          name: "NEX MEDIA INDONESIA",
+          url: "https://nexmediaindonesia.web.app/",
+        },
+      ],
+      sameAs: ["https://nexmediaindonesia.web.app/", `${siteUrl}/about`, `${siteUrl}/ventures`],
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -74,6 +144,10 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${inter.variable} ${ibmPlexMono.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-bg-primary text-text-primary antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+        />
         <LanguageProvider>
           <PageViewTracker />
           <Header />
