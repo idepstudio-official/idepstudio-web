@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2, Upload } from "lucide-react";
+import { uploadAdminFile } from "@/lib/supabase/client-upload";
 
 export interface CategoryOption {
   id: string;
@@ -114,20 +115,16 @@ export function ApplicationForm({
     setUploadingField(field);
 
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("kind", "image");
-      fd.append("folder", form.slug || "apps");
-
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error || "Upload failed");
-      } else {
-        setForm((prev) => ({ ...prev, [field]: json.publicUrl }));
+      const uploaded = await uploadAdminFile({
+        file,
+        kind: "image",
+        folder: form.slug || "apps",
+      });
+      if (uploaded.publicUrl) {
+        setForm((prev) => ({ ...prev, [field]: uploaded.publicUrl! }));
       }
-    } catch {
-      setError("Failed to upload file");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to upload file");
     } finally {
       setUploadingField(null);
     }
@@ -140,36 +137,30 @@ export function ApplicationForm({
     setUploadingField("apk");
 
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("kind", "apk");
-      fd.append("folder", form.slug || "releases");
-
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error || "APK upload failed");
-      } else {
-        setApkFilePath(json.path);
-        // Auto-detect file size
-        const mb = json.sizeBytes / (1024 * 1024);
-        setFileSize(
-          mb >= 1
-            ? `${mb.toFixed(1)} MB`
-            : `${Math.max(1, Math.round(json.sizeBytes / 1024))} KB`
-        );
-        // Auto-detect today's release date
-        setReleaseDate(new Date().toISOString().slice(0, 10));
-        // Auto-detect version from filename (e.g. app-v1.2.0.apk -> 1.2.0)
-        const match = file.name.match(/v?(\d+\.\d+(?:\.\d+)?)/i);
-        if (match?.[1]) {
-          setVersionNumber(match[1]);
-        } else if (!versionNumber) {
-          setVersionNumber("1.0.0");
-        }
+      const uploaded = await uploadAdminFile({
+        file,
+        kind: "apk",
+        folder: form.slug || "releases",
+      });
+      setApkFilePath(uploaded.path);
+      // Auto-detect file size
+      const mb = uploaded.sizeBytes / (1024 * 1024);
+      setFileSize(
+        mb >= 1
+          ? `${mb.toFixed(1)} MB`
+          : `${Math.max(1, Math.round(uploaded.sizeBytes / 1024))} KB`
+      );
+      // Auto-detect today's release date
+      setReleaseDate(new Date().toISOString().slice(0, 10));
+      // Auto-detect version from filename (e.g. app-v1.2.0.apk -> 1.2.0)
+      const match = file.name.match(/v?(\d+\.\d+(?:\.\d+)?)/i);
+      if (match?.[1]) {
+        setVersionNumber(match[1]);
+      } else if (!versionNumber) {
+        setVersionNumber("1.0.0");
       }
-    } catch {
-      setError("Failed to upload APK file");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to upload APK file");
     } finally {
       setUploadingField(null);
       e.target.value = "";

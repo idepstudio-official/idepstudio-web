@@ -12,6 +12,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { uploadAdminFile } from "@/lib/supabase/client-upload";
 
 export interface AdminScreenshotRow {
   id: string;
@@ -82,27 +83,18 @@ export function ScreenshotsManager({
       const file = files[i];
 
       try {
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("kind", "image");
-        fd.append("folder", `${appSlug}/screenshots`);
-
-        const uploadRes = await fetch("/api/admin/upload", {
-          method: "POST",
-          body: fd,
+        const uploaded = await uploadAdminFile({
+          file,
+          kind: "image",
+          folder: `${appSlug}/screenshots`,
         });
-        const uploadJson = await uploadRes.json();
-        if (!uploadRes.ok) {
-          setError(`${file.name}: ${uploadJson.error || "Upload failed"}`);
-          continue;
-        }
 
         const saveRes = await fetch("/api/admin/screenshots", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             application_id: applicationId,
-            image_url: uploadJson.publicUrl,
+            image_url: uploaded.publicUrl,
             orientation,
             caption: caption.trim(),
             sort_order: nextOrder++,
@@ -112,8 +104,12 @@ export function ScreenshotsManager({
         if (!saveRes.ok) {
           setError(`${file.name}: ${saveJson.error || "Failed to save"}`);
         }
-      } catch {
-        setError(`${file.name}: Network error during upload`);
+      } catch (err) {
+        setError(
+          `${file.name}: ${
+            err instanceof Error ? err.message : "Network error during upload"
+          }`
+        );
       }
     }
 

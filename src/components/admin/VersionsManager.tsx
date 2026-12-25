@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
+import { uploadAdminFile } from "@/lib/supabase/client-upload";
 
 export interface AdminVersionRow {
   id: string;
@@ -44,22 +45,21 @@ export function VersionsManager({
     setUploading(true);
     try {
       const selectedApp = apps.find((a) => a.id === appId);
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("kind", "apk");
-      fd.append("folder", selectedApp?.slug || "releases");
-
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error || "APK upload failed");
-      } else {
-        setFilePath(json.path);
-        const mb = (json.sizeBytes / (1024 * 1024)).toFixed(1);
-        setFileSize(`${mb} MB`);
+      const uploaded = await uploadAdminFile({
+        file,
+        kind: "apk",
+        folder: selectedApp?.slug || "releases",
+      });
+      setFilePath(uploaded.path);
+      const mb = (uploaded.sizeBytes / (1024 * 1024)).toFixed(1);
+      setFileSize(`${mb} MB`);
+      setReleaseDate(new Date().toISOString().slice(0, 10));
+      const match = file.name.match(/v?(\d+\.\d+(?:\.\d+)?)/i);
+      if (match?.[1]) {
+        setVersionNumber(match[1]);
       }
-    } catch {
-      setError("Upload failed");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
     }
