@@ -3,6 +3,7 @@
 import { Suspense } from "react";
 import { Mail, MapPin } from "lucide-react";
 import { Container } from "@/components/layout/Container";
+import { Reveal } from "@/components/ui/Reveal";
 import { SatinRibbon } from "@/components/ui/SatinRibbon";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -27,7 +28,7 @@ export default function ContactPage() {
         </div>
 
         <div className="mt-[36px] grid grid-cols-1 items-start gap-[28px] lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <Reveal delayMs={60} className="lg:col-span-7">
             <Suspense
               fallback={
                 <div className="surface-card h-[420px] rounded-[20px] p-[24px] lg:p-[32px]" />
@@ -35,9 +36,9 @@ export default function ContactPage() {
             >
               <ContactForm />
             </Suspense>
-          </div>
+          </Reveal>
 
-          <div className="space-y-[16px] lg:col-span-5">
+          <Reveal delayMs={120} className="space-y-[16px] lg:col-span-5">
             <div className="surface-card flex items-start gap-[16px] rounded-[18px] p-[22px]">
               <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[12px] border border-white/[0.08] bg-white/[0.04]">
                 <Mail
@@ -58,7 +59,7 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="surface-card flex items-start gap-[16px] rounded-[18px] p-[22px]">
+            <div className="surface-card surface-card-interactive flex items-start gap-[16px] rounded-[18px] p-[22px]">
               <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[12px] border border-white/[0.08] bg-white/[0.04]">
                 <MapPin
                   className="h-[18px] w-[18px] text-[#6C84FF]"
@@ -74,7 +75,7 @@ export default function ContactPage() {
                 </p>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </Container>
     </section>

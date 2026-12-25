@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowUpRight,
+  Briefcase,
   ChevronRight,
   Compass,
   Home,
@@ -40,6 +41,15 @@ export function Header() {
         lang === "id"
           ? "Katalog aplikasi & unduhan APK"
           : "App catalog & APK downloads",
+    },
+    {
+      label: t.nav.ventures,
+      href: "/ventures",
+      icon: Briefcase,
+      desc:
+        lang === "id"
+          ? "NEX Media Indonesia & sistem bisnis"
+          : "NEX Media Indonesia & custom systems",
     },
     {
       label: t.nav.about,

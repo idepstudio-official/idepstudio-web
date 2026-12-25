@@ -1,6 +1,7 @@
 "use client";
 
 import { Container } from "@/components/layout/Container";
+import { Reveal } from "@/components/ui/Reveal";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { Application } from "@/types/product";
 
@@ -31,7 +32,8 @@ export function StudioHighlightsSection({
   return (
     <section className="border-t border-white/[0.07] bg-bg-primary py-[36px] lg:py-[44px]">
       <Container>
-        <div className="grid grid-cols-3 divide-x divide-white/[0.08]">
+        <Reveal>
+          <div className="grid grid-cols-3 divide-x divide-white/[0.08]">
           {items.map((item, idx) => (
             <div
               key={item.label}
@@ -51,7 +53,8 @@ export function StudioHighlightsSection({
               </p>
             </div>
           ))}
-        </div>
+          </div>
+        </Reveal>
       </Container>
     </section>
   );

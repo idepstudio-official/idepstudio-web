@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, Search, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Search, X } from "lucide-react";
 import { AppIconBadge } from "@/components/applications/AppIconBadge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getLocalizedApp } from "@/lib/i18n/app-locale";
@@ -33,6 +33,36 @@ export function ApplicationsCatalog({
     useState<string>(initialCategory);
   const [query, setQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortMode>("featured");
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sortOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(event.target as Node)) {
+        setSortOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSortOpen(false);
+    };
+    window.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [sortOpen]);
+
+  const sortOptions: Array<{ value: SortMode; label: string }> = [
+    { value: "featured", label: t.catalog.sortFeatured },
+    { value: "updated", label: t.catalog.sortUpdated },
+    { value: "newest", label: t.catalog.sortNewest },
+    { value: "alpha", label: t.catalog.sortAlpha },
+  ];
+  const currentSortLabel =
+    sortOptions.find((opt) => opt.value === sortBy)?.label ??
+    t.catalog.sortFeatured;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -78,7 +108,7 @@ export function ApplicationsCatalog({
           <div
             role="tablist"
             aria-label="Filter applications by category"
-            className="flex flex-wrap items-center gap-[8px]"
+            className="-mx-[20px] flex flex-nowrap items-center gap-[8px] overflow-x-auto px-[20px] pb-[4px] [-ms-overflow-style:none] [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
           >
             <button
               type="button"
@@ -86,7 +116,7 @@ export function ApplicationsCatalog({
               aria-selected={selectedCategory === "all"}
               onClick={() => setSelectedCategory("all")}
               className={cn(
-                "inline-flex min-h-[38px] items-center rounded-full px-[18px] font-sans text-[13px] font-medium transition-colors duration-200",
+                "inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center rounded-full px-[18px] font-sans text-[13px] font-medium transition-colors duration-200",
                 selectedCategory === "all"
                   ? "bg-[#4263EB] text-white"
                   : "border border-white/[0.08] bg-bg-surface text-text-secondary hover:border-white/20 hover:text-text-primary"
@@ -108,7 +138,7 @@ export function ApplicationsCatalog({
                   aria-selected={active}
                   onClick={() => setSelectedCategory(cat.slug)}
                   className={cn(
-                    "inline-flex min-h-[38px] items-center rounded-full px-[18px] font-sans text-[13px] font-medium transition-colors duration-200",
+                    "inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center rounded-full px-[18px] font-sans text-[13px] font-medium transition-colors duration-200",
                     active
                       ? "bg-[#4263EB] text-white"
                       : "border border-white/[0.08] bg-bg-surface text-text-secondary hover:border-white/20 hover:text-text-primary"
@@ -121,7 +151,7 @@ export function ApplicationsCatalog({
 
             <Link
               href="/categories"
-              className="inline-flex min-h-[38px] items-center gap-[4px] rounded-full border border-white/[0.08] bg-transparent px-[14px] font-sans text-[12px] font-medium text-text-muted transition-colors hover:border-white/20 hover:text-text-primary"
+              className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-[4px] rounded-full border border-white/[0.08] bg-transparent px-[14px] font-sans text-[12px] font-medium text-text-muted transition-colors hover:border-white/20 hover:text-text-primary"
             >
               <span>{t.catalog.browseCategories}</span>
               <ArrowRight className="h-[13px] w-[13px]" aria-hidden="true" />
@@ -159,17 +189,63 @@ export function ApplicationsCatalog({
             )}
           </div>
 
-          <select
-            aria-label={t.catalog.sortLabel}
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortMode)}
-            className="h-[42px] rounded-full border border-white/[0.1] bg-bg-surface px-[16px] font-sans text-[13px] text-text-secondary focus:border-[#4263EB] focus:outline-none"
-          >
-            <option value="featured">{t.catalog.sortFeatured}</option>
-            <option value="updated">{t.catalog.sortUpdated}</option>
-            <option value="newest">{t.catalog.sortNewest}</option>
-            <option value="alpha">{t.catalog.sortAlpha}</option>
-          </select>
+          <div ref={sortRef} className="relative w-full sm:w-auto">
+            <button
+              type="button"
+              aria-label={t.catalog.sortLabel}
+              aria-haspopup="listbox"
+              aria-expanded={sortOpen}
+              onClick={() => setSortOpen((prev) => !prev)}
+              className="flex h-[42px] w-full items-center justify-between gap-[12px] rounded-full border border-white/[0.1] bg-bg-surface px-[16px] font-sans text-[13px] text-text-secondary transition-colors hover:border-white/[0.2] hover:text-text-primary focus:border-[#4263EB] focus:outline-none sm:min-w-[164px]"
+            >
+              <span className="truncate">{currentSortLabel}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className={cn(
+                  "h-[15px] w-[15px] shrink-0 text-text-muted transition-transform duration-150",
+                  sortOpen && "rotate-180"
+                )}
+              />
+            </button>
+
+            {sortOpen && (
+              <div
+                role="listbox"
+                aria-label={t.catalog.sortLabel}
+                className="absolute right-0 top-[48px] z-30 w-full min-w-[190px] rounded-[14px] border border-white/[0.12] bg-[#101116] p-[6px] shadow-[0_18px_40px_rgba(0,0,0,0.85)]"
+              >
+                {sortOptions.map((option) => {
+                  const active = sortBy === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        setSortBy(option.value);
+                        setSortOpen(false);
+                      }}
+                      className={cn(
+                        "flex min-h-[38px] w-full items-center justify-between rounded-[9px] px-[12px] text-left font-sans text-[13px] transition-colors",
+                        active
+                          ? "bg-[#4263EB]/18 font-medium text-white"
+                          : "text-text-secondary hover:bg-white/[0.05] hover:text-text-primary"
+                      )}
+                    >
+                      <span>{option.label}</span>
+                      {active && (
+                        <Check
+                          aria-hidden="true"
+                          className="h-[14px] w-[14px] text-[#6C84FF]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -201,18 +277,18 @@ export function ApplicationsCatalog({
             return (
               <article
                 key={app.id}
-                className="surface-card group flex flex-col justify-between rounded-[20px] p-[24px] transition-colors duration-200 hover:border-[#4263EB]/50 md:p-[28px]"
+                className="surface-card surface-card-interactive group flex flex-col justify-between overflow-hidden rounded-[20px] p-[20px] hover:border-[#4263EB]/50 sm:p-[24px] md:p-[28px]"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-[16px]">
-                    <div className="flex items-start gap-[16px]">
-                      <AppIconBadge
-                        slug={app.slug}
-                        name={app.name}
-                        iconUrl={app.iconUrl}
-                        size="lg"
-                      />
-                      <div>
+                  <div className="flex items-start gap-[14px] sm:gap-[16px]">
+                    <AppIconBadge
+                      slug={app.slug}
+                      name={app.name}
+                      iconUrl={app.iconUrl}
+                      size="lg"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-x-[10px] gap-y-[6px]">
                         <h2 className="type-product-title text-text-primary">
                           <Link
                             href={`/applications/${app.slug}`}
@@ -221,20 +297,19 @@ export function ApplicationsCatalog({
                             {app.name}
                           </Link>
                         </h2>
-                        <p className="mt-[6px] font-sans text-[14px] leading-[1.55] text-text-secondary">
-                          {loc.shortDescription}
-                        </p>
+                        <StatusBadge status={app.status} className="shrink-0" />
+                      </div>
+                      <div className="mt-[8px]">
+                        <span className="inline-flex items-center rounded-full border border-white/[0.08] bg-white/[0.04] px-[10px] py-[3px] font-sans text-[11.5px] font-medium text-text-secondary">
+                          {loc.category}
+                        </span>
                       </div>
                     </div>
-
-                    <StatusBadge status={app.status} className="shrink-0" />
                   </div>
 
-                  <div className="mt-[18px]">
-                    <span className="inline-flex items-center rounded-full border border-white/[0.08] bg-white/[0.04] px-[12px] py-[4px] font-sans text-[12px] font-medium text-text-secondary">
-                      {loc.category}
-                    </span>
-                  </div>
+                  <p className="mt-[14px] font-sans text-[14px] leading-[1.6] text-text-secondary">
+                    {loc.shortDescription}
+                  </p>
                 </div>
 
                 <div className="mt-[22px] flex items-center justify-between border-t border-white/[0.07] pt-[16px]">

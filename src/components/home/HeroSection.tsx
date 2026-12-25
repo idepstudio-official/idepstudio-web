@@ -15,7 +15,7 @@ export function HeroSection() {
         <div className="grid grid-cols-1 items-center gap-[40px] lg:grid-cols-12 lg:gap-[32px]">
           {/* Left Headline & CTA */}
           <div className="lg:col-span-6">
-            <div className="mb-[18px] inline-flex items-center gap-[10px]">
+            <div className="animate-hero-rise mb-[18px] inline-flex items-center gap-[10px]">
               <span
                 aria-hidden="true"
                 className="inline-block h-[6px] w-[6px] shrink-0 bg-accent"
@@ -25,7 +25,10 @@ export function HeroSection() {
               </span>
             </div>
 
-            <h1 className="type-hero text-text-primary">
+            <h1
+              style={{ animationDelay: "70ms" }}
+              className="animate-hero-rise type-hero text-text-primary"
+            >
               {t.hero.line1}
               <br />
               {t.hero.line2}
@@ -33,11 +36,17 @@ export function HeroSection() {
               <span className="text-gradient-brand">{t.hero.accent}</span>
             </h1>
 
-            <p className="type-body-large mt-[22px] max-w-[460px] text-text-secondary">
+            <p
+              style={{ animationDelay: "140ms" }}
+              className="animate-hero-rise type-body-large mt-[22px] max-w-[460px] text-text-secondary"
+            >
               {t.hero.subtitle}
             </p>
 
-            <div className="mt-[32px] flex flex-wrap items-center gap-[14px]">
+            <div
+              style={{ animationDelay: "210ms" }}
+              className="animate-hero-rise mt-[32px] flex flex-wrap items-center gap-[14px]"
+            >
               <Link
                 href="/applications"
                 className="btn-pill-primary group inline-flex h-[48px] min-h-[44px] items-center gap-[10px] rounded-full px-[28px] font-sans text-[14px] font-semibold text-white transition-colors duration-200"

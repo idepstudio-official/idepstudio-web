@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
+import { PageViewTracker } from "@/components/analytics/PageViewTracker";
+import { PageTransition } from "@/components/layout/PageTransition";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/footer/Footer";
 
@@ -73,9 +75,10 @@ export default function RootLayout({
     >
       <body className="flex min-h-screen flex-col bg-bg-primary text-text-primary antialiased">
         <LanguageProvider>
+          <PageViewTracker />
           <Header />
           <main id="main-content" className="flex-1 overflow-x-clip">
-            {children}
+            <PageTransition>{children}</PageTransition>
           </main>
           <Footer />
         </LanguageProvider>

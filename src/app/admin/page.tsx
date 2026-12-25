@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DeleteApplicationButton } from "@/components/admin/DeleteApplicationButton";
+import { fetchSiteAnalytics } from "@/lib/analytics/site-analytics";
 import { requireAdmin } from "@/lib/supabase/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -14,6 +15,8 @@ export default async function AdminDashboardPage() {
   let publishedApps = 0;
   let inDevApps = 0;
   let totalDownloads = 0;
+  let totalViews = 0;
+  let totalSessions = 0;
   let recentApps: Array<{
     id: string;
     name: string;
@@ -38,10 +41,15 @@ export default async function AdminDashboardPage() {
         recentApps = apps.slice(0, 5);
       }
 
-      const { count } = await admin
-        .from("download_events")
-        .select("*", { count: "exact", head: true });
+      const [{ count }, analytics] = await Promise.all([
+        admin
+          .from("download_events")
+          .select("*", { count: "exact", head: true }),
+        fetchSiteAnalytics(),
+      ]);
       totalDownloads = count || 0;
+      totalViews = analytics.totalViews;
+      totalSessions = analytics.totalSessions;
     }
   }
 
@@ -49,6 +57,8 @@ export default async function AdminDashboardPage() {
     { label: "Total Applications", value: totalApps },
     { label: "Published Applications", value: publishedApps },
     { label: "In Development", value: inDevApps },
+    { label: "Page Views", value: totalViews },
+    { label: "Visitor Sessions", value: totalSessions },
     { label: "Total Downloads", value: totalDownloads },
   ];
 
@@ -72,7 +82,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Real Database Metrics */}
-      <div className="mt-[24px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-[24px] grid grid-cols-2 gap-[14px] sm:grid-cols-3 xl:grid-cols-6">
         {stats.map((s) => (
           <div key={s.label} className="surface-card rounded-[12px] p-[20px]">
             <p className="type-technical text-text-muted">{s.label}</p>

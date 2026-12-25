@@ -70,7 +70,7 @@ export const INITIAL_APPLICATIONS: Application[] = [
     shortDescription:
       "A keyboard application designed to make everyday communication more flexible through translation and customizable communication styles.",
     fullDescription:
-      "Nex Keyboard is an independent productivity application built by IDEP Studio to make everyday typing more adaptable—combining built-in translation with customizable communication styles in a clean, responsive Android keyboard.",
+      "Nex Keyboard is an independent productivity application built by IDEP Studio to make everyday typing more adaptable, combining built-in translation with customizable communication styles in a clean, responsive Android keyboard.",
     categoryName: "Productivity",
     categorySlug: "productivity",
     iconUrl: null,
@@ -120,7 +120,7 @@ export const INITIAL_APPLICATIONS: Application[] = [
     shortDescription:
       "A modern video application focused on simplicity, compact design, and a comfortable viewing experience.",
     fullDescription:
-      "Nextube is a modern Android video application in active development at IDEP Studio—crafted around visual simplicity, a compact interface footprint, and distraction-free viewing comfort.",
+      "Nextube is a modern Android video application in active development at IDEP Studio, crafted around visual simplicity, a compact interface footprint, and distraction-free viewing comfort.",
     categoryName: "Entertainment",
     categorySlug: "entertainment",
     iconUrl: null,

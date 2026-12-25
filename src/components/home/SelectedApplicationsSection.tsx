@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { AppIconBadge } from "@/components/applications/AppIconBadge";
+import { Reveal } from "@/components/ui/Reveal";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getLocalizedApp } from "@/lib/i18n/app-locale";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -74,14 +75,14 @@ export function SelectedApplicationsSection({
         </div>
 
         <div className="mt-[18px] grid grid-cols-1 gap-[20px] md:grid-cols-2">
-          {applications.map((app) => {
+          {applications.map((app, idx) => {
             const loc = getLocalizedApp(app, lang, t);
             return (
-              <Link
-                key={app.id}
-                href={`/applications/${app.slug}`}
-                className="surface-card group relative flex items-center justify-between gap-[16px] overflow-hidden rounded-[18px] p-[22px] transition-colors duration-200 hover:border-[#4263EB]/50 md:p-[26px]"
-              >
+              <Reveal key={app.id} delayMs={idx * 80}>
+                <Link
+                  href={`/applications/${app.slug}`}
+                  className="surface-card surface-card-interactive group relative flex h-full items-center justify-between gap-[16px] overflow-hidden rounded-[18px] p-[22px] hover:border-[#4263EB]/50 md:p-[26px]"
+                >
                 <div className="flex min-w-0 flex-1 flex-col gap-[14px]">
                   <div className="flex items-start gap-[16px]">
                     <AppIconBadge
@@ -121,7 +122,8 @@ export function SelectedApplicationsSection({
                 >
                   <ArrowRight className="h-[16px] w-[16px]" />
                 </span>
-              </Link>
+                </Link>
+              </Reveal>
             );
           })}
         </div>

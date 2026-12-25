@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Code2, Handshake, Rocket } from "lucide-react";
 import { Container } from "@/components/layout/Container";
+import { Reveal } from "@/components/ui/Reveal";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 const SERVICE_ICONS = [Code2, Handshake, Rocket] as const;
@@ -29,19 +30,32 @@ export function StudioServicesSection() {
             </p>
           </div>
 
-          <Link
-            href="/contact?topic=custom"
-            className="group inline-flex min-h-[44px] shrink-0 items-center gap-[6px] font-sans text-[14px] font-medium text-[#6C84FF] transition-colors duration-200 hover:text-white"
-          >
-            <span>{t.services.cta}</span>
-            <ArrowRight
-              className="h-[15px] w-[15px] transition-transform duration-200 group-hover:translate-x-[2px]"
-              aria-hidden="true"
-            />
-          </Link>
+          <div className="flex flex-wrap items-center gap-[16px] shrink-0">
+            <Link
+              href="/ventures"
+              className="group inline-flex min-h-[44px] items-center gap-[6px] rounded-full border border-white/[0.12] bg-white/[0.03] px-[16px] font-sans text-[13px] font-medium text-text-primary transition-colors hover:border-white/25 hover:bg-white/[0.07]"
+            >
+              <span>{t.about.venturesCta}</span>
+              <ArrowRight
+                className="h-[14px] w-[14px] transition-transform duration-200 group-hover:translate-x-[2px]"
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
+              href="/contact?topic=custom"
+              className="group inline-flex min-h-[44px] items-center gap-[6px] font-sans text-[14px] font-medium text-[#6C84FF] transition-colors duration-200 hover:text-white"
+            >
+              <span>{t.services.cta}</span>
+              <ArrowRight
+                className="h-[15px] w-[15px] transition-transform duration-200 group-hover:translate-x-[2px]"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </div>
 
-        <div className="mt-[28px] grid grid-cols-1 divide-y divide-white/[0.08] overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#101116] md:grid-cols-3 md:divide-x md:divide-y-0">
+        <Reveal>
+          <div className="mt-[28px] grid grid-cols-1 divide-y divide-white/[0.08] overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#101116] md:grid-cols-3 md:divide-x md:divide-y-0">
           {t.services.items.map((item, idx) => {
             const Icon = SERVICE_ICONS[idx] ?? Code2;
             return (
@@ -83,7 +97,8 @@ export function StudioServicesSection() {
               </div>
             );
           })}
-        </div>
+          </div>
+        </Reveal>
       </Container>
     </section>
   );

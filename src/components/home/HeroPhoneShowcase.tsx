@@ -5,10 +5,17 @@ import { IdepAppIcon, PhoneRender } from "@/components/applications/PhoneRender"
  */
 export function HeroPhoneShowcase() {
   return (
-    <PhoneRender
-      priority
-      icon={<IdepAppIcon />}
-      className="max-w-[300px] sm:max-w-[420px] lg:max-w-[500px]"
-    />
+    <div
+      style={{ animationDelay: "140ms" }}
+      className="animate-hero-rise w-full flex justify-center"
+    >
+      <div className="animate-hero-float w-full flex justify-center">
+        <PhoneRender
+          priority
+          icon={<IdepAppIcon />}
+          className="max-w-[300px] sm:max-w-[420px] lg:max-w-[500px]"
+        />
+      </div>
+    </div>
   );
 }

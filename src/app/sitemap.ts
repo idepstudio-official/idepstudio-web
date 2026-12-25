@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/applications",
     "/categories",
+    "/ventures",
     "/about",
     "/contact",
     "/release-notes",
