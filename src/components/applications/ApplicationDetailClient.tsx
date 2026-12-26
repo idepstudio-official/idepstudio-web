@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -72,6 +73,8 @@ export function ApplicationDetailClient({ app }: { app: Application }) {
 
   useEffect(() => {
     if (lightboxIdx === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightboxIdx(null);
       if (e.key === "ArrowRight" && allPreviewItems.length > 0) {
@@ -88,7 +91,10 @@ export function ApplicationDetailClient({ app }: { app: Application }) {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [lightboxIdx, allPreviewItems.length]);
 
   const meta = [
@@ -435,150 +441,154 @@ export function ApplicationDetailClient({ app }: { app: Application }) {
 
       </Container>
 
-      {/* Lightbox Modal with Touch/Mouse Swipe + Prev/Next Navigation */}
-      {lightboxIdx !== null && allPreviewItems[lightboxIdx] && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => {
-            if (!isDraggingRef.current) setLightboxIdx(null);
-          }}
-          onPointerDown={(e) => {
-            dragStartRef.current = { x: e.clientX, y: e.clientY };
-            isDraggingRef.current = false;
-            setDragOffset({ x: 0, y: 0 });
-          }}
-          onPointerMove={(e) => {
-            if (!dragStartRef.current) return;
-            const dx = e.clientX - dragStartRef.current.x;
-            const dy = e.clientY - dragStartRef.current.y;
-            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
-              isDraggingRef.current = true;
-            }
-            setDragOffset({ x: dx, y: dy });
-          }}
-          onPointerUp={() => {
-            if (!dragStartRef.current) return;
-            const { x: dx, y: dy } = dragOffset;
-            dragStartRef.current = null;
-            setDragOffset({ x: 0, y: 0 });
-
-            if (
-              allPreviewItems.length > 1 &&
-              Math.abs(dx) > 45 &&
-              Math.abs(dx) > Math.abs(dy)
-            ) {
-              setLightboxIdx((i) => {
-                if (i === null) return null;
-                return dx < 0
-                  ? (i + 1) % allPreviewItems.length
-                  : (i - 1 + allPreviewItems.length) % allPreviewItems.length;
-              });
-            } else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) {
-              setLightboxIdx(null);
-            }
-            window.setTimeout(() => {
-              isDraggingRef.current = false;
-            }, 50);
-          }}
-          onPointerCancel={() => {
-            dragStartRef.current = null;
-            isDraggingRef.current = false;
-            setDragOffset({ x: 0, y: 0 });
-          }}
-          className="fixed inset-0 z-50 flex touch-none select-none items-center justify-center bg-black/88 p-[16px] backdrop-blur-sm sm:p-[24px]"
-        >
-          <button
-            type="button"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightboxIdx(null);
-            }}
-            aria-label="Close preview"
-            className="absolute right-[16px] top-[16px] z-20 inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:bg-white/15 sm:right-[20px] sm:top-[20px]"
-          >
-            <X className="h-[20px] w-[20px]" />
-          </button>
-
-          {allPreviewItems.length > 1 && (
-            <>
-              <button
-                type="button"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setLightboxIdx(
-                    (lightboxIdx - 1 + allPreviewItems.length) %
-                      allPreviewItems.length
-                  );
-                }}
-                aria-label="Previous image"
-                className="absolute left-[12px] top-1/2 z-20 inline-flex h-[42px] w-[42px] -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:bg-white/15 sm:left-[20px] sm:h-[44px] sm:w-[44px]"
-              >
-                <ChevronLeft className="h-[22px] w-[22px]" />
-              </button>
-              <button
-                type="button"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setLightboxIdx((lightboxIdx + 1) % allPreviewItems.length);
-                }}
-                aria-label="Next image"
-                className="absolute right-[12px] top-1/2 z-20 inline-flex h-[42px] w-[42px] -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:bg-white/15 sm:right-[20px] sm:h-[44px] sm:w-[44px]"
-              >
-                <ChevronRight className="h-[22px] w-[22px]" />
-              </button>
-            </>
-          )}
-
+      {/* Lightbox Modal rendered in document.body Portal so it always centers in viewport */}
+      {lightboxIdx !== null &&
+        allPreviewItems[lightboxIdx] &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              transform: `translate3d(${dragOffset.x * 0.45}px, ${
-                Math.max(0, dragOffset.y) * 0.35
-              }px, 0)`,
+            role="dialog"
+            aria-modal="true"
+            onClick={() => {
+              if (!isDraggingRef.current) setLightboxIdx(null);
             }}
-            className="relative z-10 flex max-h-[88vh] w-full max-w-[960px] flex-col items-center transition-transform duration-150 ease-out"
+            onPointerDown={(e) => {
+              dragStartRef.current = { x: e.clientX, y: e.clientY };
+              isDraggingRef.current = false;
+              setDragOffset({ x: 0, y: 0 });
+            }}
+            onPointerMove={(e) => {
+              if (!dragStartRef.current) return;
+              const dx = e.clientX - dragStartRef.current.x;
+              const dy = e.clientY - dragStartRef.current.y;
+              if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+                isDraggingRef.current = true;
+              }
+              setDragOffset({ x: dx, y: dy });
+            }}
+            onPointerUp={() => {
+              if (!dragStartRef.current) return;
+              const { x: dx, y: dy } = dragOffset;
+              dragStartRef.current = null;
+              setDragOffset({ x: 0, y: 0 });
+
+              if (
+                allPreviewItems.length > 1 &&
+                Math.abs(dx) > 45 &&
+                Math.abs(dx) > Math.abs(dy)
+              ) {
+                setLightboxIdx((i) => {
+                  if (i === null) return null;
+                  return dx < 0
+                    ? (i + 1) % allPreviewItems.length
+                    : (i - 1 + allPreviewItems.length) % allPreviewItems.length;
+                });
+              } else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) {
+                setLightboxIdx(null);
+              }
+              window.setTimeout(() => {
+                isDraggingRef.current = false;
+              }, 50);
+            }}
+            onPointerCancel={() => {
+              dragStartRef.current = null;
+              isDraggingRef.current = false;
+              setDragOffset({ x: 0, y: 0 });
+            }}
+            className="fixed inset-0 z-[100] flex touch-none select-none items-center justify-center bg-black/90 p-[16px] backdrop-blur-sm sm:p-[24px]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={allPreviewItems[lightboxIdx].url}
-              alt={allPreviewItems[lightboxIdx].caption}
-              draggable={false}
-              className="mx-auto max-h-[76vh] w-auto cursor-grab rounded-[14px] object-contain active:cursor-grabbing"
-            />
-            <p className="mt-[12px] text-center font-sans text-[13px] text-text-secondary">
-              {allPreviewItems[lightboxIdx].caption} ({lightboxIdx + 1}/
-              {allPreviewItems.length})
-            </p>
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIdx(null);
+              }}
+              aria-label="Close preview"
+              className="absolute right-[16px] top-[16px] z-20 inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:bg-white/15 sm:right-[20px] sm:top-[20px]"
+            >
+              <X className="h-[20px] w-[20px]" />
+            </button>
+
             {allPreviewItems.length > 1 && (
-              <div
-                onPointerDown={(e) => e.stopPropagation()}
-                className="mt-[10px] flex items-center gap-[6px]"
-              >
-                {allPreviewItems.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-label={`View image ${idx + 1}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setLightboxIdx(idx);
-                    }}
-                    className={`h-[6px] rounded-full transition-all ${
-                      idx === lightboxIdx
-                        ? "w-[18px] bg-[#4263EB]"
-                        : "w-[6px] bg-white/30 hover:bg-white/60"
-                    }`}
-                  />
-                ))}
-              </div>
+              <>
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIdx(
+                      (lightboxIdx - 1 + allPreviewItems.length) %
+                        allPreviewItems.length
+                    );
+                  }}
+                  aria-label="Previous image"
+                  className="absolute left-[12px] top-1/2 z-20 inline-flex h-[42px] w-[42px] -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:bg-white/15 sm:left-[20px] sm:h-[44px] sm:w-[44px]"
+                >
+                  <ChevronLeft className="h-[22px] w-[22px]" />
+                </button>
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIdx((lightboxIdx + 1) % allPreviewItems.length);
+                  }}
+                  aria-label="Next image"
+                  className="absolute right-[12px] top-1/2 z-20 inline-flex h-[42px] w-[42px] -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:bg-white/15 sm:right-[20px] sm:h-[44px] sm:w-[44px]"
+                >
+                  <ChevronRight className="h-[22px] w-[22px]" />
+                </button>
+              </>
             )}
-          </div>
-        </div>
-      )}
+
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                transform: `translate3d(${dragOffset.x * 0.45}px, ${
+                  Math.max(0, dragOffset.y) * 0.35
+                }px, 0)`,
+              }}
+              className="relative z-10 flex max-h-[88dvh] w-full max-w-[960px] flex-col items-center transition-transform duration-150 ease-out"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={allPreviewItems[lightboxIdx].url}
+                alt={allPreviewItems[lightboxIdx].caption}
+                draggable={false}
+                className="mx-auto max-h-[74dvh] max-w-full w-auto cursor-grab rounded-[14px] object-contain active:cursor-grabbing"
+              />
+              <p className="mt-[12px] text-center font-sans text-[13px] text-text-secondary">
+                {allPreviewItems[lightboxIdx].caption} ({lightboxIdx + 1}/
+                {allPreviewItems.length})
+              </p>
+              {allPreviewItems.length > 1 && (
+                <div
+                  onPointerDown={(e) => e.stopPropagation()}
+                  className="mt-[10px] flex items-center gap-[6px]"
+                >
+                  {allPreviewItems.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-label={`View image ${idx + 1}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setLightboxIdx(idx);
+                      }}
+                      className={`h-[6px] rounded-full transition-all ${
+                        idx === lightboxIdx
+                          ? "w-[18px] bg-[#4263EB]"
+                          : "w-[6px] bg-white/30 hover:bg-white/60"
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
